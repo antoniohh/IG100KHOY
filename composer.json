@@ -1,0 +1,42 @@
+{
+    "name": "hoy/ig100khoy",
+    "description": "IG100K HOY - Landing y contador en directo de los seguidores de HOY Extremadura en Instagram",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "illuminate/database": "^10.0",
+        "monolog/monolog": "^3.0",
+        "php-di/php-di": "^7.0",
+        "php-di/slim-bridge": "^3.0",
+        "slim/psr7": "^1.8",
+        "slim/slim": "^4.14",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@build:frontend"
+        ],
+        "post-update-cmd": [
+            "@build:frontend"
+        ],
+        "build:frontend": "cd assets && npm install && npm run build",
+        "start": "php -S localhost:8000 -t public",
+        "db:migrate": "php db/migrate.php",
+        "refresh": "php bin/refresh.php"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        }
+    }
+}

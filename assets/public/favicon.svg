@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="IG100K HOY">
+  <defs>
+    <linearGradient id="ig100k-grad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc06b"/>
+      <stop offset="0.42" stop-color="#ff6b4a"/>
+      <stop offset="0.78" stop-color="#e13d8a"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="#0d0b13"/>
+  <rect x="3" y="3" width="58" height="58" rx="14.5" fill="none" stroke="url(#ig100k-grad)" stroke-width="2.5"/>
+  <text x="32" y="40.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="21" letter-spacing="-1" fill="#f7f2e8">100K</text>
+  <circle cx="48.5" cy="15.5" r="3" fill="#ff6b4a"/>
+</svg>

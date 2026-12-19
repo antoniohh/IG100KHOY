@@ -1,0 +1,27 @@
+# Node
+node_modules/
+assets/node_modules/
+npm-debug.log*
+
+# Build frontend
+public/build/
+
+# PHP / Composer
+vendor/
+.env
+.env.dist
+
+# SQLite y runtime
+db/*.sqlite
+db/*.sqlite-*
+var/
+storage/
+
+# Editores / sistema
+.DS_Store
+.idea/
+.vscode/
+*.local
+
+# Vite cache raíz
+.vite/
