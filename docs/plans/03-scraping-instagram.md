@@ -1,8 +1,10 @@
-# 03 · Scraping de Instagram
+# 03 · Obtención de datos de Instagram (Meta Graph API + respaldo HTML)
 
-## Restricción
+> **Actualización de producción (21/12/2026):** en el servidor real de IONOS, Instagram devolvió `HTTP 429` en IPv6 y redirección a `/accounts/login/` en IPv4. Tras investigar alternativas (ver [`11-meta-graph-api-e-investigacion-fuentes.md`](11-meta-graph-api-e-investigacion-fuentes.md)), la fuente principal en producción pasa a ser la **Meta Graph API oficial (`graph.facebook.com/v22.0`)** mediante token permanente de Página (`IG_ACCESS_TOKEN` + `IG_ACCOUNT_ID`, `source: instagram_graph_api`). El scraping del HTML público se conserva y mejora como **respaldo automático** cuando esas variables no están configuradas (por ejemplo en desarrollo local).
 
-No hay app de Facebook Developers para este proyecto. La API oficial de Instagram no está disponible. Tampoco se quiere usar login automatizado con la cuenta (riesgo de bloqueo y malas prácticas). La fuente elegida es el **HTML público del perfil**.
+## Restricción inicial (v0.1.0)
+
+En la primera fase no había app de Facebook Developers creada, por lo que se diseñó la lectura del **HTML público del perfil** sin login. Al desplegar en IONOS se confirmó que Meta bloquea las IPs compartidas de datacenter, mientras que la cuenta profesional `@hoy_extremadura` sí permite usar la **Meta Graph API** sin App Review (en modo Desarrollo para activo propio).
 
 ## Pruebas realizadas (18/12/2026)
 

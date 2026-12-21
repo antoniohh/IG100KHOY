@@ -71,7 +71,11 @@ return [
     Setting::class => fn() => new Setting(),
 
     // Services
-    InstagramScraper::class => fn() => new InstagramScraper(),
+    InstagramScraper::class => fn() => new InstagramScraper(
+        (string) ($_ENV['IG_ACCESS_TOKEN'] ?? ''),
+        (string) ($_ENV['IG_ACCOUNT_ID'] ?? ''),
+        (string) ($_ENV['IG_GRAPH_API_VERSION'] ?? 'v22.0'),
+    ),
 
     RefreshService::class => fn(ContainerInterface $c) => new RefreshService(
         $c->get(InstagramScraper::class),

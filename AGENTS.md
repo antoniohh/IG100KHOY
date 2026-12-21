@@ -9,8 +9,8 @@ Guía para agentes de IA y colaboradores. La app sigue el patrón de **Brody**: 
 - **Backend:** PHP 8.4, Slim 4, PHP-DI, Eloquent (`illuminate/database`) sobre SQLite, Dotenv y Monolog. Sin Composer no arranca.
 - **Frontend:** React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Lucide + `qrcode`, en `assets/`.
 - **Hosting real:** IONOS, subdominio `ig100k.hoyextremadura.es`, sin cron jobs nativos.
-- **Actualización:** cron-job.org cada 15 min contra `POST /api/refresh`; nunca scrapea el navegador.
-- **Estado:** `v0.1.0`.
+- **Actualización:** cron-job.org cada 15 min contra `POST /api/refresh`; nunca consulta Instagram desde el navegador. En producción usa **Meta Graph API oficial** (`IG_ACCESS_TOKEN` + `IG_ACCOUNT_ID`); en local sin token usa scraping HTML de respaldo.
+- **Estado:** `v1.0.0` (en producción en `https://ig100k.hoyextremadura.es`).
 
 ## Comandos
 
@@ -45,24 +45,25 @@ src/Middleware/            CorsMiddleware, AdminAuthMiddleware
 src/Model/                 Snapshot, FetchLog, Setting (Eloquent)
 src/Service/               InstagramScraper, RefreshService, StatsService, AdminAuthService, ScraperException
 bin/refresh.php            Comando CLI de lectura
+bin/meta-token.php         Asistente CLI local para obtener token permanente de Página de Meta
 var/logs/app.log           Monolog (ignorado por Git)
 var/locks/refresh.lock     Lock de scraping (ignorado por Git)
-docs/plans/                Planes elaborados (producto, arquitectura, scraping, cron, diseño, despliegue, refactor)
+docs/plans/                Planes elaborados (producto, arquitectura, fuentes/Meta Graph API, cron, diseño, despliegue, refactor)
 docs/sessions/             Sesiones de trabajo cerradas (bajo confirmación del usuario)
 ```
 
 ## Documentación y sesiones
 
-- Los planes elaborados viven en `docs/plans/` (índice en `docs/plans/README.md`); el runbook de salida a producción es `docs/plans/10-pasos-produccion.md`. Si cambia una decisión relevante, actualizar el plan afectado y `docs/plans/09-hoja-de-ruta-y-estado.md`.
+- Los planes elaborados viven en `docs/plans/` (índice en `docs/plans/README.md`); el runbook de salida a producción es `docs/plans/10-pasos-produccion.md` y la integración de Meta Graph API e investigación de fuentes está en `docs/plans/11-meta-graph-api-e-investigacion-fuentes.md`. Si cambia una decisión relevante, actualizar el plan afectado y `docs/plans/09-hoja-de-ruta-y-estado.md`.
 - Las sesiones de trabajo cerradas viven en `docs/sessions/`; ver convención en `docs/sessions/README.md`.
-- **No crear un archivo de sesión nuevo sin confirmación del usuario.** Al terminar una tanda de trabajo, preguntar si se cierra la sesión; solo entonces escribir `docs/sessions/YYYY-MM-DD-tema.md` y actualizar su README. La sesión `2026-12-19-mvp-slim4-brody.md` ya está cerrada.
+- **No crear un archivo de sesión nuevo sin confirmación del usuario.** Al terminar una tanda de trabajo, preguntar si se cierra la sesión; solo entonces escribir `docs/sessions/YYYY-MM-DD-tema.md` y actualizar su README. Las sesiones `2026-12-19-mvp-slim4-brody.md` y `2026-12-21-produccion-ionos-meta-graph-api.md` ya están cerradas.
 - `docs/README.md` es el índice documental; mantenerlo enlazado desde README y AGENTS.
 
 ## Reglas críticas
 
 1. **Slim 4 + PHP-DI + Eloquent.** No volver a un front controller casero ni a PDO directo en servicios/controladores (solo `db/migrate.php` usa PDO para aplicar el esquema). Las dependencias se registran en `config/container.php`; las rutas en `config/routes.php`.
 2. **Frontend solo en `assets/`.** No crear React/CSS/TS en la raíz ni en `src/` (que es PHP). `public/` es solo la raíz de documentos y build generado.
-3. **No usar la API de Meta ni login.** Fuente: HTML público de `https://www.instagram.com/{username}/`; datos del JSON embebido (`follower_count`, `following_count`, bio, etc.) y posts desde `og:description`. No guardar HTML bruto. Avatar local en `assets/public/avatar.jpg`.
+3. **Meta Graph API en producción + respaldo HTML en local.** En IONOS el scraping directo sufre `429` (IPv6) y login wall (IPv4); por ello en producción se consulta la **Meta Graph API oficial** (`graph.facebook.com/v22.0/{IG_ACCOUNT_ID}` con `IG_ACCESS_TOKEN` permanente de Página, `source: instagram_graph_api`). Si `IG_ACCESS_TOKEN` o `IG_ACCOUNT_ID` están vacíos (local), `InstagramScraper` cae automáticamente al HTML público de `https://www.instagram.com/{username}/` sin login ni guardado de HTML bruto. Avatar local en `assets/public/avatar.jpg`.
 4. **No scrapear desde el navegador ni en `/api/stats`.** Solo `POST /api/refresh` (token de cron) y `POST /api/admin/refresh` (sesión + CSRF).
 5. **Sin cron en IONOS.** cron-job.org cada 15 min; `RefreshService` tiene lock de archivo y debounce (`FETCH_INTERVAL_MINUTES`, 8 min). Los fallos van a `fetch_log` y `var/logs/app.log`.
 6. **Frescura:** `fresh` (<20 min), `delayed` (20–40 min, aviso visible), `offline` (>40 min, se oculta la cifra). Configurable con `STALE_AFTER_MINUTES` / `OFFLINE_AFTER_MINUTES`. `/api/health` devuelve 200 solo si `fresh`.
@@ -90,13 +91,14 @@ Landing /pantalla /admin ──GET /api/stats cada 30 s──► StatsController
 
 ## Variables de entorno
 
-`APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL` (opcional), `DB_PATH` (`db/database.sqlite`), `LOG_PATH` (`var/logs`), `IG_USERNAME`, `GOAL`, `FETCH_INTERVAL_MINUTES`, `STALE_AFTER_MINUTES`, `OFFLINE_AFTER_MINUTES`, `ADMIN_PASSWORD_HASH`, `CRON_TOKEN`.
+`APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_URL` (opcional), `DB_PATH` (`db/database.sqlite`), `LOG_PATH` (`var/logs`), `IG_USERNAME`, `GOAL`, `FETCH_INTERVAL_MINUTES`, `STALE_AFTER_MINUTES`, `OFFLINE_AFTER_MINUTES`, `IG_ACCESS_TOKEN`, `IG_ACCOUNT_ID`, `IG_GRAPH_API_VERSION` (`v22.0`), `ADMIN_PASSWORD_HASH` (envolver en comillas simples `'$2y$...'` para que `phpdotenv` no interpole `$`), `CRON_TOKEN`.
 
-Generar hash/token:
+Generar hash/tokens:
 
 ```bash
 php -r 'echo password_hash("MI_CLAVE", PASSWORD_DEFAULT), PHP_EOL;'
 openssl rand -hex 32
+php bin/meta-token.php <APP_ID> "<APP_SECRET>" "<SHORT_LIVED_USER_TOKEN>" <IG_ACCOUNT_ID>
 ```
 
 ## Convenciones

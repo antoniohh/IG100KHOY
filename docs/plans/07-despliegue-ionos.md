@@ -74,7 +74,13 @@ FETCH_INTERVAL_MINUTES=8
 STALE_AFTER_MINUTES=20
 OFFLINE_AFTER_MINUTES=40
 
-ADMIN_PASSWORD_HASH=<hash nuevo>
+# Meta Graph API (recomendado en IONOS para evitar 429/login en scraping HTML)
+IG_ACCESS_TOKEN=<token_permanente_de_pagina>
+IG_ACCOUNT_ID=<id_cuenta_empresa_instagram>
+IG_GRAPH_API_VERSION=v22.0
+
+# Envolver el hash bcrypt entre comillas simples para evitar interpolación de $
+ADMIN_PASSWORD_HASH='<hash nuevo>'
 CRON_TOKEN=<token nuevo>
 ```
 
@@ -83,6 +89,7 @@ Generar en local:
 ```bash
 php -r 'echo password_hash("TU_CLAVE_SEGURA", PASSWORD_DEFAULT), PHP_EOL;'
 openssl rand -hex 32
+php bin/meta-token.php <APP_ID> "<APP_SECRET>" "<SHORT_LIVED_USER_TOKEN>" <IG_ACCOUNT_ID>
 ```
 
 No reutilizar la clave local de pruebas.

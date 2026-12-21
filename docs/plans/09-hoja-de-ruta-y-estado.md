@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-**Versión:** `0.1.0` · **Fecha:** 19/12/2026 · **Estado:** primera subida a Git (`v0.1.0`, release inicial) con la versión completa en local; pendiente de ejecutar el runbook de producción (`10-pasos-produccion.md`) en IONOS y activar cron-job.org.
+**Versión:** `1.0.0` · **Fecha:** 21/12/2026 · **Estado:** **en producción** en `https://ig100k.hoyextremadura.es` sobre IONOS, conectado a la **Meta Graph API oficial** (`instagram_graph_api`) y actualizándose cada 15 minutos con **cron-job.org** (`/api/health` en `200 OK` / `fresh`).
 
 ### Completado
 
@@ -17,18 +17,17 @@
 - [x] Política de frescura `fresh` / `delayed` / `offline` y pantallas de reconexión.
 - [x] Avatar local, icono propio, tipografías locales y correcciones visuales (cifras sin recortes, más aire).
 - [x] Frontend movido a `assets/` con Vite en 3000 y build a `public/build/`.
-- [x] Documentación: README, AGENTS, `docs/plans/` (incluido runbook `10-pasos-produccion.md`) y sesión cerrada en `docs/sessions/2026-12-19-mvp-slim4-brody.md`.
-- [x] Primera subida a Git en `https://github.com/antoniohh/IG100KHOY` con release inicial `v0.1.0` y control de versiones en el README.
+- [x] Primera subida a Git en `https://github.com/antoniohh/IG100KHOY` con release inicial `v0.1.0`.
+- [x] Despliegue en IONOS en `ig100k.hoyextremadura.es` con docroot en `public/`, `.env` de producción, SQLite y permisos.
+- [x] Diagnóstico del bloqueo de IONOS (`429` IPv6 / login wall IPv4), investigación de fuentes alternativas (`11-meta-graph-api-e-investigacion-fuentes.md`) e integración de **Meta Graph API oficial** con token permanente de Página (`bin/meta-token.php`) y respaldo HTML mejorado.
+- [x] Configuración y verificación de **cron-job.org** cada 15 minutos contra `POST /api/refresh` y `/api/health` en `200 OK` (`fresh`).
+- [x] Documentación actualizada y sesiones cerradas (`2026-12-19` y `2026-12-21`) + release **`v1.0.0`**.
 
-### Pendiente de ejecución externa (IONOS / cron)
+### Pendiente de operación editorial
 
-- [ ] Subir el proyecto a IONOS y apuntar `ig100k.hoyextremadura.es` a `public/` (seguir `10-pasos-produccion.md`; no usar subcarpeta `/ig100k/public/`).
-- [ ] Crear `.env` de producción con clave y token nuevos.
-- [ ] Ejecutar migración o subir SQLite migrado vacío; permisos en `db/` y `var/`.
-- [ ] Configurar cron-job.org cada 15 minutos (`POST /api/refresh`, body vacío, cabecera `X-Cron-Token`).
-- [ ] Verificar `/api/health`, primera lectura y modo celebración en producción.
-- [ ] Enlazar la landing desde las noticias de HOY Extremadura.
-- [ ] Tag/release `v1.0.0` cuando esté en producción.
+- [ ] Enlazar la landing desde las noticias de HOY Extremadura y fijar `/pantalla` en la redacción.
+- [ ] Acompañar el hito de los 100.000 y gestionar la celebración desde `/admin`.
+- [ ] Revisar `data_access_expires_at` del token de Meta antes de cumplir 90 días (marzo de 2027) si la app continúa activa.
 
 ## Fases del proyecto
 
@@ -57,6 +56,10 @@
 | 19/12/2026 | Frontend en `assets/`, base en `db/database.sqlite` | Alinear con Brody y aclarar separación. |
 | 19/12/2026 | Clase `.gradient-number` | Evitar recortes de cifras en degradado. |
 | 19/12/2026 | Descartar despliegue en subcarpeta `/ig100k/public/` | Se mantiene subdominio con docroot en `public/`; evita cambios de rutas y expone menos archivos privados. |
+| 21/12/2026 | Adoptar Meta Graph API oficial (`graph.facebook.com/v22.0`) en producción | IONOS sufre `HTTP 429` (IPv6) y login wall (IPv4) al scrapear Instagram; Graph API responde en ~200 ms sin App Review con token permanente de Página (`bin/meta-token.php`). |
+| 21/12/2026 | Mantener scraping HTML mejorado como respaldo local | Permite desarrollo y pruebas sin token de Meta; se añade detección de `/accounts/login`, parser lineal con `stripos` y `httpStatus` en `fetch_log`. |
+| 21/12/2026 | Descartar alternativas sin Meta (Apify, proxies, ingest local, Metricool Free, Marfeel bio) | Cuotas/costes externos, pérdida nocturna de datos o ausencia de API/dato de seguidores (ver plan 11). |
+| 21/12/2026 | Envolver `ADMIN_PASSWORD_HASH` entre comillas simples en `.env` | Evita que `vlucas/phpdotenv` interpole `$` del hash bcrypt. |
 
 ## Ideas futuras (no comprometidas)
 

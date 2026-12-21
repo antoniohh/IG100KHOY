@@ -7,6 +7,7 @@ Esta carpeta guarda el registro de las sesiones de trabajo de **IG100K HOY** una
 | Fecha | Documento | Estado |
 |---|---|---|
 | 2026-12-19 | [2026-12-19-mvp-slim4-brody.md](2026-12-19-mvp-slim4-brody.md) | Cerrada. MVP local + refactor Slim 4; pendiente despliegue en producción. |
+| 2026-12-21 | [2026-12-21-produccion-ionos-meta-graph-api.md](2026-12-21-produccion-ionos-meta-graph-api.md) | Cerrada. Despliegue en IONOS, investigación de fuentes, Meta Graph API y release `v1.0.0`. |
 
 ## Convención de nombres
 

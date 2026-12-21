@@ -14,6 +14,7 @@
 | [08-refactor-slim4-brody.md](08-refactor-slim4-brody.md) | Réplica del patrón Brody y migración del backend anterior. |
 | [09-hoja-de-ruta-y-estado.md](09-hoja-de-ruta-y-estado.md) | Fases, estado actual, pendientes y registro de decisiones. |
 | [10-pasos-produccion.md](10-pasos-produccion.md) | Runbook paso a paso para publicar en IONOS con el subdominio y cron-job.org. |
+| [11-meta-graph-api-e-investigacion-fuentes.md](11-meta-graph-api-e-investigacion-fuentes.md) | Diagnóstico del bloqueo en IONOS, alternativas investigadas e integración de Meta Graph API. |
 
 ## Criterio de mantenimiento
 

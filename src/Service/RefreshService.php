@@ -80,7 +80,16 @@ final class RefreshService
                 $data = $this->scraper->fetch($this->username);
                 $fetchedAt = $this->nowIso();
 
-                $snapshotId = $this->snapshots->getConnection()->transaction(function () use ($data, $fetchedAt, $startedAt, $started): int {
+                $isVerified = $data['is_verified'];
+                if ($isVerified === null) {
+                    $prev = $this->snapshots->newQuery()
+                        ->orderByDesc('fetched_at')
+                        ->orderByDesc('id')
+                        ->value('is_verified');
+                    $isVerified = $prev !== null ? (bool) $prev : true;
+                }
+
+                $snapshotId = $this->snapshots->getConnection()->transaction(function () use ($data, $fetchedAt, $startedAt, $started, $isVerified): int {
                     $snapshot = $this->snapshots->newQuery()->create([
                         'followers'       => (int) $data['followers'],
                         'following_count' => $data['following'] !== null ? (int) $data['following'] : null,
@@ -89,8 +98,8 @@ final class RefreshService
                         'full_name'       => $data['full_name'],
                         'biography'       => $data['biography'],
                         'profile_pic_url' => $data['profile_pic_url'],
-                        'is_verified'     => !empty($data['is_verified']),
-                        'source'          => (string) ($data['source'] ?? 'instagram_html'),
+                        'is_verified'     => $isVerified,
+                        'source'          => (string) ($data['source'] ?? $this->scraper->sourceName()),
                         'fetched_at'      => $fetchedAt,
                     ]);
 
@@ -129,8 +138,8 @@ final class RefreshService
                     'started_at'  => $startedAt,
                     'finished_at' => $this->nowIso(),
                     'ok'          => false,
-                    'source'      => 'instagram_html',
-                    'http_status' => null,
+                    'source'      => $this->scraper->sourceName(),
+                    'http_status' => $e instanceof ScraperException ? $e->httpStatus() : null,
                     'error'       => mb_substr($e->getMessage(), 0, 500),
                     'duration_ms' => (int) round((microtime(true) - $started) * 1000),
                 ]);

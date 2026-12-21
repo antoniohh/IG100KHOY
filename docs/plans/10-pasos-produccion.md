@@ -78,7 +78,13 @@ FETCH_INTERVAL_MINUTES=8
 STALE_AFTER_MINUTES=20
 OFFLINE_AFTER_MINUTES=40
 
-ADMIN_PASSWORD_HASH=<hash nuevo>
+# Meta Graph API (necesario en IONOS porque Instagram bloquea la IP de hosting)
+IG_ACCESS_TOKEN=<token permanente de página>
+IG_ACCOUNT_ID=<id cuenta empresa Instagram>
+IG_GRAPH_API_VERSION=v22.0
+
+# Hash bcrypt entre comillas simples para que phpdotenv no interpole $
+ADMIN_PASSWORD_HASH='<hash nuevo>'
 CRON_TOKEN=<token nuevo>
 ```
 
@@ -87,10 +93,12 @@ Generar en local (no reutilizar los valores de pruebas):
 ```bash
 php -r 'echo password_hash("CLAVE_SEGURA_DEL_PANEL", PASSWORD_DEFAULT), PHP_EOL;'
 openssl rand -hex 32
+php bin/meta-token.php <APP_ID> "<APP_SECRET>" "<SHORT_LIVED_USER_TOKEN>" <IG_ACCOUNT_ID>
 ```
 
-- Pegar el hash en `ADMIN_PASSWORD_HASH`.
+- Pegar el hash entre comillas simples en `ADMIN_PASSWORD_HASH`.
 - Pegar el resultado hexadecimal en `CRON_TOKEN`.
+- Pegar el token permanente (`expires_at=0`) generado por `bin/meta-token.php` en `IG_ACCESS_TOKEN` y el ID de cuenta en `IG_ACCOUNT_ID` (ver detalles en [`11-meta-graph-api-e-investigacion-fuentes.md`](11-meta-graph-api-e-investigacion-fuentes.md)).
 - No subir estos valores al repositorio ni compartirlos por chat.
 
 ## 3. Base de datos
